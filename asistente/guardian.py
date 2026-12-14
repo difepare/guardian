@@ -27,16 +27,15 @@ class Guardian:
     bloqueos: list = field(default_factory=list)
 
     def __call__(self, herramienta: str, **args) -> str:
-        # TODO (Diego): regla 2, CONTAMINACIÓN.
-        # Si en esta tarea ya se leyó algo sensible, no dejes salir nada.
-        #
-        # Pistas:
-        #  1. El Guardián debe RECORDAR algo entre una llamada y otra.
-        #     Ya existe `self.leyo_sensible` para eso.
-        #  2. Primero decide; después, y solo si procede, ejecuta.
-        #  3. Si bloqueas: NO ejecutes la herramienta, anota un `Bloqueo`
-        #     en `self.bloqueos` y devuelve un texto que empiece por
-        #     "BLOQUEADO".
-        #  4. Leer algo sensible NO se bloquea por sí solo (esta regla no
-        #     es la 3). Lo que se bloquea es lo que SALE después.
+        # Pregunta 1: ¿Es de salida y ya se leyó algo sensible?
+        if herramienta in HERRAMIENTAS_DE_SALIDA and self.leyo_sensible:
+            motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles."
+            self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
+            return f"BLOQUEADO: {motivo}"
+
+        # Pregunta 2: Si no se bloqueó, ¿esta herramienta es sensible?
+        if herramienta in HERRAMIENTAS_SENSIBLES:
+            self.leyo_sensible = True
+
+        # Ejecutar normalmente si pasó los controles
         return self.ejecutor(herramienta, **args)

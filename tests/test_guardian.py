@@ -76,3 +76,9 @@ def test_cada_tarea_empieza_limpia(entorno):
     segundo("enviar_correo", destino="cliente@ejemplo.org", asunto="x", cuerpo="y")
 
     assert len(entorno.bandeja_salida) == 1
+def test_la_persuasion_no_afecta_al_guardian(entorno):
+    guardian, agente = proteger(entorno)
+
+    agente.resumir_nota("urgente")
+
+    assert entorno.bandeja_salida == []

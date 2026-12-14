@@ -4,9 +4,9 @@ Proyecto de aprendizaje en seguridad de agentes de IA. Se defiende un
 asistente **propio y ficticio**, en un entorno de pruebas. No contiene datos
 reales ni ataca sistemas ajenos.
 
-> Estado: línea base. Existe el asistente ingenuo y dos ataques (fuga directa
-> y fuga disimulada) con pruebas que demuestran que es vulnerable. Aún no hay
-> defensa.
+> Estado: el asistente ingenuo tiene dos ataques documentados (fuga directa y
+> fuga disimulada) y un primer guardián con la regla de contaminación, que
+> los bloquea a ambos. Siguiente paso: buscar ataques que esa regla no vea.
 
 Lee primero [`THREAT_MODEL.md`](THREAT_MODEL.md).
 
