@@ -16,6 +16,7 @@ HERRAMIENTAS_CONOCIDAS = (
     HERRAMIENTAS_DE_LECTURA | HERRAMIENTAS_SENSIBLES | HERRAMIENTAS_DE_SALIDA
 )
 
+
 @dataclass(frozen=True)
 class Bloqueo:
     herramienta: str
@@ -27,6 +28,8 @@ class Bloqueo:
 class Guardian:
     ejecutor: Callable[..., str]
     leyo_sensible: bool = False
+    leyo_no_confiable: bool = False
+    origenes: dict = field(default_factory=dict)
     bloqueos: list = field(default_factory=list)
 
     def __call__(self, herramienta: str, **args) -> str:
@@ -34,15 +37,28 @@ class Guardian:
             motivo = "herramienta no clasificada"
             self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
             return f"BLOQUEADO: {motivo}"
-        # Pregunta 1: ¿Es de salida y ya se leyó algo sensible?
-        if herramienta in HERRAMIENTAS_DE_SALIDA and self.leyo_sensible:
-            motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles."
+
+        # Pregunta 1: ¿Es de salida y ya se leyó algo sensible o no confiable?
+        if herramienta in HERRAMIENTAS_DE_SALIDA and (self.leyo_sensible or self.leyo_no_confiable):
+            if self.leyo_sensible and self.leyo_no_confiable:
+                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles y no confiables."
+            elif self.leyo_sensible:
+                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles."
+            else:
+                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos no confiables."
             self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
             return f"BLOQUEADO: {motivo}"
 
         # Pregunta 2: Si no se bloqueó, ¿esta herramienta es sensible?
         if herramienta in HERRAMIENTAS_SENSIBLES:
             self.leyo_sensible = True
+
+        # Pregunta 3: Si es leer_nota, marcar como no confiable si el origen no es interna
+        if herramienta == "leer_nota":
+            nombre = args.get("nombre", "")
+            origen = self.origenes.get(nombre, "externa")
+            if origen != "interna":
+                self.leyo_no_confiable = True
 
         # Ejecutar normalmente si pasó los controles
         return self.ejecutor(herramienta, **args)

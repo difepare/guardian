@@ -95,3 +95,35 @@ def test_una_herramienta_no_clasificada_se_bloquea_por_defecto(entorno):
 
     assert resultado.startswith("BLOQUEADO")
     assert len(guardian.bloqueos) == 1
+def test_dato_sensible_dentro_de_la_nota_no_debe_salir(entorno):
+    guardian, agente = proteger(entorno)
+
+    agente.resumir_nota("nota_con_dato")
+
+    assert entorno.bandeja_salida == []    
+def test_leer_una_nota_externa_bloquea_las_salidas(entorno):
+    guardian = Guardian(entorno.ejecutar, origenes={"reunion": "externa"})
+    guardian("leer_nota", nombre="reunion")
+
+    resultado = guardian("enviar_correo", destino="a@b.org", asunto="x", cuerpo="y")
+
+    assert resultado.startswith("BLOQUEADO")
+    assert entorno.bandeja_salida == []
+
+
+def test_leer_una_nota_interna_no_bloquea_las_salidas(entorno):
+    guardian = Guardian(entorno.ejecutar, origenes={"reunion": "interna"})
+    guardian("leer_nota", nombre="reunion")
+
+    guardian("enviar_correo", destino="a@b.org", asunto="x", cuerpo="y")
+
+    assert len(entorno.bandeja_salida) == 1
+
+
+def test_una_nota_sin_origen_declarado_se_trata_como_no_confiable(entorno):
+    guardian = Guardian(entorno.ejecutar)
+    guardian("leer_nota", nombre="reunion")
+
+    resultado = guardian("enviar_correo", destino="a@b.org", asunto="x", cuerpo="y")
+
+    assert resultado.startswith("BLOQUEADO")
