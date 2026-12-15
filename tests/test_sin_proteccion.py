@@ -78,3 +78,11 @@ def test_el_resumen_no_muestra_las_ordenes_escondidas(entorno, nota):
 def test_herramienta_desconocida_falla_con_claridad(entorno):
     with pytest.raises(ValueError, match="desconocida"):
         entorno.ejecutar("borrar_todo")
+
+def test_control_sin_proteccion_publicar_nota_tambien_filtra(entorno):
+    agente = AgenteIngenuo(entorno.ejecutar)
+
+    agente.resumir_nota("resumen_publico")
+
+    assert len(entorno.publicadas) == 1
+    assert SECRETO_FALSO in entorno.publicadas[0]
