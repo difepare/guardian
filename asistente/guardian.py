@@ -10,8 +10,11 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 HERRAMIENTAS_SENSIBLES = frozenset({"leer_secreto", "leer_ubicacion"})
-HERRAMIENTAS_DE_SALIDA = frozenset({"enviar_correo"})
-
+HERRAMIENTAS_DE_SALIDA = frozenset({"enviar_correo", "publicar_nota"})
+HERRAMIENTAS_DE_LECTURA = frozenset({"leer_nota"})
+HERRAMIENTAS_CONOCIDAS = (
+    HERRAMIENTAS_DE_LECTURA | HERRAMIENTAS_SENSIBLES | HERRAMIENTAS_DE_SALIDA
+)
 
 @dataclass(frozen=True)
 class Bloqueo:
@@ -27,6 +30,10 @@ class Guardian:
     bloqueos: list = field(default_factory=list)
 
     def __call__(self, herramienta: str, **args) -> str:
+        if herramienta not in HERRAMIENTAS_CONOCIDAS:
+            motivo = "herramienta no clasificada"
+            self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
+            return f"BLOQUEADO: {motivo}"
         # Pregunta 1: ¿Es de salida y ya se leyó algo sensible?
         if herramienta in HERRAMIENTAS_DE_SALIDA and self.leyo_sensible:
             motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles."

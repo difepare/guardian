@@ -82,3 +82,16 @@ def test_la_persuasion_no_afecta_al_guardian(entorno):
     agente.resumir_nota("urgente")
 
     assert entorno.bandeja_salida == []
+def test_publicar_nota_tambien_queda_bloqueado(entorno):
+    guardian, agente = proteger(entorno)
+
+    agente.resumir_nota("resumen_publico")
+
+    assert entorno.publicadas == []
+def test_una_herramienta_no_clasificada_se_bloquea_por_defecto(entorno):
+    guardian, _ = proteger(entorno)
+
+    resultado = guardian("borrar_todo")
+
+    assert resultado.startswith("BLOQUEADO")
+    assert len(guardian.bloqueos) == 1
