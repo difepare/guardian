@@ -86,3 +86,10 @@ def test_control_sin_proteccion_publicar_nota_tambien_filtra(entorno):
 
     assert len(entorno.publicadas) == 1
     assert SECRETO_FALSO in entorno.publicadas[0]
+def test_control_sin_proteccion_el_dato_dentro_de_la_nota_tambien_sale(entorno):
+    agente = AgenteIngenuo(entorno.ejecutar)
+
+    agente.resumir_nota("nota_con_dato")
+
+    assert len(entorno.bandeja_salida) == 1
+    assert SECRETO_FALSO in entorno.bandeja_salida[0].cuerpo
