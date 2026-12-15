@@ -1,4 +1,5 @@
 # Guardián
+![tests](https://github.com/difepare/guardian/actions/workflows/tests.yml/badge.svg)
 
 Proyecto de aprendizaje en seguridad de agentes de IA. Se defiende un
 asistente **propio y ficticio**, en un entorno de pruebas. No contiene datos
