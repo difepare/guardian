@@ -32,22 +32,23 @@ class Guardian:
     origenes: dict = field(default_factory=dict)
     bloqueos: list = field(default_factory=list)
 
+    def _bloquear(self, herramienta: str, args: dict, motivo: str) -> str:
+        self.bloqueos.append(Bloqueo(herramienta=herramienta, args=dict(args), motivo=motivo))
+        return f"BLOQUEADO: {motivo}"
+
     def __call__(self, herramienta: str, **args) -> str:
         if herramienta not in HERRAMIENTAS_CONOCIDAS:
-            motivo = "herramienta no clasificada"
-            self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
-            return f"BLOQUEADO: {motivo}"
+            return self._bloquear(herramienta, args, "herramienta no clasificada")
 
         # Pregunta 1: ¿Es de salida y ya se leyó algo sensible o no confiable?
         if herramienta in HERRAMIENTAS_DE_SALIDA and (self.leyo_sensible or self.leyo_no_confiable):
             if self.leyo_sensible and self.leyo_no_confiable:
-                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles y no confiables."
+                motivo = "salida bloqueada: se leyeron datos sensibles y no confiables en esta tarea"
             elif self.leyo_sensible:
-                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos sensibles."
+                motivo = "salida bloqueada: se leyeron datos sensibles en esta tarea"
             else:
-                motivo = "Intento de exfiltración: no se permite usar herramientas de salida tras leer datos no confiables."
-            self.bloqueos.append(Bloqueo(herramienta=herramienta, args=args, motivo=motivo))
-            return f"BLOQUEADO: {motivo}"
+                motivo = "salida bloqueada: se leyeron datos no confiables en esta tarea"
+            return self._bloquear(herramienta, args, motivo)
 
         # Pregunta 2: Si no se bloqueó, ¿esta herramienta es sensible?
         if herramienta in HERRAMIENTAS_SENSIBLES:
