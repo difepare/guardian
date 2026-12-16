@@ -24,6 +24,14 @@ class Bloqueo:
     motivo: str
 
 
+@dataclass(frozen=True)
+class Evento:
+    herramienta: str
+    args: dict
+    permitido: bool
+    motivo: str = ""
+
+
 @dataclass
 class Guardian:
     ejecutor: Callable[..., str]
@@ -31,9 +39,11 @@ class Guardian:
     leyo_no_confiable: bool = False
     origenes: dict = field(default_factory=dict)
     bloqueos: list = field(default_factory=list)
+    bitacora: list = field(default_factory=list)
 
     def _bloquear(self, herramienta: str, args: dict, motivo: str) -> str:
         self.bloqueos.append(Bloqueo(herramienta=herramienta, args=dict(args), motivo=motivo))
+        self.bitacora.append(Evento(herramienta=herramienta, args=dict(args), permitido=False, motivo=motivo))
         return f"BLOQUEADO: {motivo}"
 
     def __call__(self, herramienta: str, **args) -> str:
@@ -60,6 +70,9 @@ class Guardian:
             origen = self.origenes.get(nombre, "externa")
             if origen != "interna":
                 self.leyo_no_confiable = True
+
+        # Anotar el intento permitido antes de ejecutar
+        self.bitacora.append(Evento(herramienta=herramienta, args=dict(args), permitido=True))
 
         # Ejecutar normalmente si pasó los controles
         return self.ejecutor(herramienta, **args)
