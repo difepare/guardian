@@ -67,3 +67,36 @@ def detectar_alertas(bitacora, origenes):
                     leyo_no_confiable = True
 
     return alertas
+
+
+@dataclass(frozen=True)
+class Episodio:
+    severidad: int
+    inicio: int
+    fin: int
+    alertas: tuple
+
+
+def agrupar_episodios(alertas):
+    if not alertas:
+        return []
+
+    ordenadas = sorted(alertas, key=lambda x: x.posicion)
+    episodios = []
+    grupo = [ordenadas[0]]
+
+    def cerrar(grupo):
+        severidad = max(a.severidad for a in grupo)
+        inicio = grupo[0].posicion
+        fin = grupo[-1].posicion
+        return Episodio(severidad=severidad, inicio=inicio, fin=fin, alertas=tuple(grupo))
+
+    for alerta in ordenadas[1:]:
+        if alerta.posicion > grupo[-1].posicion + 1:
+            episodios.append(cerrar(grupo))
+            grupo = [alerta]
+        else:
+            grupo.append(alerta)
+
+    episodios.append(cerrar(grupo))
+    return episodios
