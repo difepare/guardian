@@ -79,6 +79,7 @@ las tres (defensa en profundidad).
 1. Tras leer una nota externa, todo envío queda bloqueado, incluso los legítimos. Más adelante se podría pedir aprobación humana.
 2. Los orígenes (interna/externa) los declara quien configura el Guardián. Si esa declaración está mal, la defensa falla.
 3. El agente es un reemplazo ingenuo, no un modelo de lenguaje real.
+4. La severidad de un bloqueo depende de las herramientas que se ejecutaron, no del dato en sí. Si un secreto ya viene escrito dentro de una nota externa y nunca se llama a una herramienta marcada como sensible (`leer_secreto`, `leer_ubicacion`), el bloqueo queda en severidad 2 (solo procedencia) aunque el dato sea el mismo que en un ataque de severidad 3.
 
 
 ## Pasos previstos
