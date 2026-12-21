@@ -67,3 +67,7 @@ fila tiene severidad 2 por un límite conocido, descrito en
   antes de ejecutarlo.
 - **Alertas y episodios:** el detector genera alertas a partir de la bitácora y
   las agrupa en episodios consecutivos, con la severidad máxima del grupo.
+  > Estado: el asistente ingenuo tiene cinco ataques documentados y un guardián
+> con tres reglas (contaminación, denegar por defecto y procedencia) que los
+> bloquea todos, con bitácora, alertas por severidad y episodios. Siguiente
+> paso: aprobación humana para los envíos y pruebas con un modelo real.
